@@ -1,6 +1,6 @@
-# AdS₅/CFT₄ in Lean
+![AdS₅/CFT₄ in Lean](docs/cover.png)
 
-[中文](README.zh-CN.md) · [Theorem guide](docs/Reading-guide.md) · [Scope and source records](docs/Scope.md) · [AdS₄/CFT₃ companion](https://github.com/g3173028019-beep/AdS4-CFT3-Lean)
+[中文](README.zh-CN.md)　·　[AdS/CFT hub](https://github.com/g3173028019-beep/AdS-CFT-Lean)　·　[Theorem guide](docs/Reading-guide.md)　·　[Shared mathematics](https://github.com/g3173028019-beep/AdS-CFT-Lean/blob/main/docs/Shared.md)　·　[AdS₄/CFT₃ ↗](https://github.com/g3173028019-beep/AdS4-CFT3-Lean)
 
 An AI-assisted Lean 4 library for selected mathematical results in the AdS₅/CFT₄ correspondence. It covers four-dimensional 𝒩 = 4 super Yang–Mills theory, integrability, black hole response and ten-dimensional geometry. The [theorem guide](docs/Reading-guide.md) explains the assumptions behind each example. The full nonperturbative duality remains open.
 

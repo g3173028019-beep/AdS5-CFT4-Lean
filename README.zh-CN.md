@@ -1,6 +1,6 @@
-# AdS₅/CFT₄ 的 Lean 4 形式化
+![AdS₅/CFT₄ in Lean](docs/cover.png)
 
-[English](README.md) · [定理导读](docs/Reading-guide.md) · [核验范围](docs/Scope.md) · [AdS₄/CFT₃ 配套项目](https://github.com/g3173028019-beep/AdS4-CFT3-Lean)
+[English](README.md)　·　[AdS/CFT 总览](https://github.com/g3173028019-beep/AdS-CFT-Lean/blob/main/README.zh-CN.md)　·　[定理导读](docs/Reading-guide.md)　·　[共用数学模块](https://github.com/g3173028019-beep/AdS-CFT-Lean/blob/main/docs/Shared.md)　·　[AdS₄/CFT₃ ↗](https://github.com/g3173028019-beep/AdS4-CFT3-Lean/blob/main/README.zh-CN.md)
 
 这个项目借助 AI，使用 Lean 4 形式化 AdS₅/CFT₄ 对应中的一系列数学结果。研究从四维 𝒩 = 4 超对称 Yang–Mills 理论的具体模型出发，延伸到有限耦合可积系统、五维黑洞和十维几何。每一项结果都附有适用条件，完整非微扰对偶仍是开放问题。
 
