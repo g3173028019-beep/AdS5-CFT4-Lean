@@ -1,0 +1,4 @@
+import AdS5CFT4.Protected.BKSRankTwoTwoLoopDegree
+
+#check AdS5CFT4.Protected.TwoLoopBPS.actual_rank2_twoLoop_degree
+#print axioms AdS5CFT4.Protected.TwoLoopBPS.actual_rank2_twoLoop_degree

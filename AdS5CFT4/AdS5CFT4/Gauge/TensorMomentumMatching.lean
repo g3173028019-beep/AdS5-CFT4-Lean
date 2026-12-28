@@ -1,0 +1,78 @@
+import AdS5CFT4.Gauge.TensorMomentumHorizon
+import AdS5CFT4.Gauge.TensorMomentumUVTransfer
+import Mathlib.Analysis.Complex.Polynomial.Basic
+/-! Exact matching of the actual nonzero-k ingoing solution to the
+independent UV basis. The effective squared parameter is chosen
+algebraically; all UV coefficients depend only on that square. -/
+noncomputable section
+namespace AdS5CFT4.Gauge.TensorMomentum
+open Complex Real Set Filter
+open AdS5CFT4.Gauge.ShearSpectral
+open AdS5CFT4.Gauge.ShearSpectral.RealFrequency
+open AdS5CFT4.Gauge.ShearSpectral.ComplexDamped
+open AdS5CFT4.Gauge.Chaos.Euler
+open scoped Topology
+structure KMatching (k:ℝ) (q:ℂ) (h:0<q.re) where
+  e:ℂ
+  eff:e^2=q^2+(k:ℂ)^2
+  S:X
+  N:X
+  lawS:Law 4 (uvDataK e k (narrowK k q h) 1 0) S
+  lawN:Law 4 (uvDataK e k (narrowK k q h) 0 1) N
+  a:ℂ
+  b:ℂ
+  matching:a•uvPairC e (narrowK k q h) 1 S 1+b•uvPairC e (narrowK k q h) 0 N 1=kHorPair k q h 0
+theorem matchK_exists (k:ℝ) (q:ℂ) (h:0<q.re):Nonempty (KMatching k q h):=by
+  let B:=narrowK k q h
+  obtain ⟨e,eff⟩:=IsAlgClosed.exists_pow_nat_eq (q^2+(k:ℂ)^2) (n:=2) (by norm_num)
+  obtain ⟨S,A⟩:=uv_law_existsK e k B 1 0
+  obtain ⟨N,D⟩:=uv_law_existsK e k B 0 1
+  have det:=uv_basis_detK A D eff
+  let W:=kHorPair k q h 0
+  let a:=uvDet W (uvPairC e B 0 N 1)/4
+  let b:=uvDet (uvPairC e B 1 S 1) W/4
+  exact ⟨⟨e,eff,S,N,A,D,a,b,(cramer_uv _ _ _ det).symm⟩⟩
+def matchK (k:ℝ) (q:ℂ) (h:0<q.re):KMatching k q h:=Classical.choice (matchK_exists k q h)
+def kBoundaryPair {k:ℝ} {q:ℂ} {h:0<q.re} (M:KMatching k q h) (u:ℝ):UP:=
+  M.a•uvPairC M.e (narrowK k q h) 1 M.S u+M.b•uvPairC M.e (narrowK k q h) 0 M.N u
+theorem kBoundary_row {k:ℝ} {q:ℂ} {h:0<q.re} (M:KMatching k q h):
+    uvSolvesK q k (narrowK k q h) (kBoundaryPair M):=
+  uvLinearK M.a M.b (uvPairK_d M.lawS M.eff) (uvPairK_d M.lawN M.eff)
+theorem kBoundary_cont {k:ℝ} {q:ℂ} {h:0<q.re} (M:KMatching k q h) {u:ℝ} (p:0<u):
+    ContinuousAt (kBoundaryPair M) u:=
+  ((uvPairC_contAt M.e (narrowK k q h) 1 M.S p).const_smul M.a).add
+    ((uvPairC_contAt M.e (narrowK k q h) 0 M.N p).const_smul M.b)
+theorem kBoundary_source {k:ℝ} {q:ℂ} {h:0<q.re} (M:KMatching k q h):
+    Tendsto (fun u=>(kBoundaryPair M u).1) (𝓝[>] (0:ℝ)) (𝓝 M.a):=by
+  have C:=((uTensorC_limit M.e (narrowK k q h) 1 M.S).const_mul M.a).add
+    ((uTensorC_limit M.e (narrowK k q h) 0 M.N).const_mul M.b)
+  simp only [mul_one,mul_zero,add_zero] at C;exact C
+def kUVChart {k:ℝ} {q:ℂ} {h:0<q.re} (M:KMatching k q h) (s:ℝ):UP:=
+  kBoundaryPair M (s/(narrowK k q h).a)
+theorem kUVChart_row {k:ℝ} {q:ℂ} {h:0<q.re} (M:KMatching k q h) {s:ℝ} (p:s∈Ioo (0:ℝ) (narrowK k q h).a):
+    HasDerivAt (kUVChart M) (canonicalRow q k s (kUVChart M s)) s:=by
+  let B:=narrowK k q h
+  have a:0<B.a:=band_a_pos B
+  have U:s/B.a∈Ioo (0:ℝ) 1:=⟨div_pos p.1 a,(div_lt_one a).mpr p.2⟩
+  have tD:HasDerivAt (fun x:ℝ=>x/B.a) (1/B.a) s:=by simpa using (hasDerivAt_id' s).div_const B.a
+  have D:HasDerivAt (kUVChart M) _ s:=(kBoundary_row M (s/B.a) U).scomp_of_eq s tD (by rfl)
+  apply D.congr_deriv
+  have r:us B (s/B.a)=s:=by unfold us;field_simp [a.ne']
+  change (1/B.a:ℝ)•uvVectorK q k B (s/B.a) (kBoundaryPair M (s/B.a))=canonicalRow q k s (kBoundaryPair M (s/B.a))
+  unfold uvVectorK canonicalRow;rw [r]
+  ext1 <;>simp only [Prod.smul_fst,Prod.smul_snd,Prod.fst,Prod.snd,Complex.real_smul] <;>push_cast <;>field_simp [ofReal_ne_zero.mpr a.ne'] <;>ring
+theorem kUVChart_contAt {k:ℝ} {q:ℂ} {h:0<q.re} (M:KMatching k q h) {s:ℝ} (p:0<s):
+    ContinuousAt (kUVChart M) s:=by
+  have R:ContinuousAt (fun x:ℝ=>x/(narrowK k q h).a) s:=(continuous_id.div_const _).continuousAt
+  have C:ContinuousAt (kBoundaryPair M) (s/(narrowK k q h).a):=kBoundary_cont M (div_pos p (band_a_pos (narrowK k q h)))
+  unfold kUVChart
+  exact C.comp' (f:=fun x:ℝ=>x/(narrowK k q h).a) (x:=s) R
+theorem kMeet {k:ℝ} {q:ℂ} {h:0<q.re} (M:KMatching k q h):
+    kUVChart M (narrowK k q h).a=kHorChart k q h (narrowK k q h).a:=by
+  unfold kUVChart kHorChart
+  rw [div_self (band_a_pos (narrowK k q h)).ne',sub_self,zero_div]
+  exact M.matching
+#print axioms matchK_exists
+#print axioms kUVChart_row
+end AdS5CFT4.Gauge.TensorMomentum
+

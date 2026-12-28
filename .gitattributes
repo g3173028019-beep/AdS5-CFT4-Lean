@@ -1,0 +1,5 @@
+*.lean text eol=lf
+*.toml text eol=lf
+lean-toolchain text eol=lf
+lake-manifest.json text eol=lf
+*.md text eol=lf

@@ -1,0 +1,16 @@
+name = "AdS5CFT4"
+version = "0.1.0"
+defaultTargets = ["AdS5CFT4"]
+
+[[lean_lib]]
+name = "AdS5CFT4"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.1"
+
+# Optional common mathematics, the verified CP72 project remains separate.
+[[require]]
+name = "AdS4CFT3"
+path = "../AdS4CFT3"

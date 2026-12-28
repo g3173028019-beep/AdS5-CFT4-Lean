@@ -1,0 +1,98 @@
+import AdS5CFT4.Moduli.D3VolumeWarpGeometry
+/-! Orthogonal 5+1+4 warped-product radial geometry of the
+non-round SO(5) IIB critical vacuum. Reuse the common radial
+connection construction from Moduli.D3VolumeWarpGeometry,
+with dimensions re-derived for five-dimensional Lorentz
+external and four-dimensional angular sphere; intrinsic
+curvature and actual nonlinear SO(5) uplift are independent.
+Frame is a normal coordinate point of each base, not a
+flat replacement of the curved bases. -/
+noncomputable section
+namespace AdS5CFT4.Gauge.SO5Uplift
+open AdS5CFT4.Moduli.Localized Real
+open scoped BigOperators
+inductive Ix | r | x (i:Fin 5) | s (i:Fin 4) deriving DecidableEq
+open Ix
+
+def sum10(g:Ix→ℝ):ℝ:=g r+∑i:Fin 5,g (x i)+∑i:Fin 4,g (s i)
+def eta(i:Fin 5):ℝ:=if i=0 then -1 else 1
+theorem eta_sq(i:Fin 5):eta i*eta i=1:=by unfold eta;split_ifs<;>norm_num
+def E(a:ℝ):ℝ:=exp (2*a)
+theorem Epos(a:ℝ):0<E a:=exp_pos _
+def g(a b c:ℝ):Ix→Ix→ℝ
+  | r,r=>E b
+  | x i,x j=>eta i*δ i j*E a
+  | s i,s j=>δ i j*E c
+  | _,_=>0
+def ginv(a b c:ℝ):Ix→Ix→ℝ
+  | r,r=>(E b)⁻¹
+  | x i,x j=>eta i*δ i j/E a
+  | s i,s j=>δ i j/E c
+  | _,_=>0
+theorem actual_inverse(a b c:ℝ)(i j:Ix):
+    sum10 (fun k=>ginv a b c i k*g a b c k j)=if i=j then 1 else 0:=by
+  cases i<;>cases j<;>simp [sum10,g,ginv,δ,eta_sq,ite_mul,mul_ite,ite_div,
+    Finset.sum_ite_eq,Finset.sum_ite_eq', (Epos a).ne',(Epos b).ne',(Epos c).ne']
+  all_goals try split_ifs
+  all_goals try simp_all
+  all_goals try rw [←mul_assoc,eta_sq,one_mul]
+  all_goals field_simp [(Epos a).ne',(Epos b).ne',(Epos c).ne'] <;>try ring
+  all_goals simp [pow_two,eta_sq]
+
+def gD(a b c da db dc:ℝ):Ix→Ix→ℝ
+  | r,r=>2*db*E b
+  | x i,x j=>eta i*δ i j*2*da*E a
+  | s i,s j=>δ i j*2*dc*E c
+  | _,_=>0
+theorem E_jet {A:ℝ→ℝ}{u da:ℝ}(d:HasDerivAt A da u):
+    HasDerivAt (fun t=>E (A t)) (2*da*E (A u)) u:=by
+  unfold E
+  apply ((d.const_mul 2).exp).congr_deriv
+  ring
+theorem g_jet {A B C:ℝ→ℝ}{u da db dc:ℝ}
+    (dA:HasDerivAt A da u)(dB:HasDerivAt B db u)(dC:HasDerivAt C dc u)(i j:Ix):
+    HasDerivAt (fun t=>g (A t) (B t) (C t) i j) (gD (A u) (B u) (C u) da db dc i j) u:=by
+  have a:=E_jet dA
+  have b:=E_jet dB
+  have c:=E_jet dC
+  cases i<;>cases j<;>simp only [g,gD]
+  · exact b
+  · exact hasDerivAt_const _ _
+  · exact hasDerivAt_const _ _
+  · exact hasDerivAt_const _ _
+  · apply (a.const_mul _).congr_deriv;ring
+  · exact hasDerivAt_const _ _
+  · exact hasDerivAt_const _ _
+  · exact hasDerivAt_const _ _
+  · apply (c.const_mul _).congr_deriv;ring
+
+def part(i:Ix)(f:ℝ→ℝ)(u:ℝ):ℝ:=if i=r then deriv f u else 0
+def Gamma(a b c da db dc:ℝ):Ix→Ix→Ix→ℝ
+  | r,r,r=>db
+  | r,x i,x j=> -eta i*δ i j*E a/E b*da
+  | r,s i,s j=> -δ i j*E c/E b*dc
+  | x i,r,x j|x i,x j,r=>δ i j*da
+  | s i,r,s j|s i,s j,r=>δ i j*dc
+  | _,_,_=>0
+def connection(A B C:ℝ→ℝ)(u:ℝ)(k i j:Ix):ℝ:=
+  sum10 (fun p=>ginv (A u) (B u) (C u) k p/2*(
+    part i (fun t=>g (A t) (B t) (C t) p j) u+
+    part j (fun t=>g (A t) (B t) (C t) p i) u-
+    part p (fun t=>g (A t) (B t) (C t) i j) u))
+theorem actual_connection {A B C:ℝ→ℝ}{u da db dc:ℝ}
+    (dA:HasDerivAt A da u)(dB:HasDerivAt B db u)(dC:HasDerivAt C dc u)(k i j:Ix):
+    connection A B C u k i j=Gamma (A u) (B u) (C u) da db dc k i j:=by
+  unfold connection part
+  have e(i j:Ix):deriv (fun t=>g (A t) (B t) (C t) i j) u=
+      gD (A u) (B u) (C u) da db dc i j:=(g_jet dA dB dC i j).deriv
+  simp only [e]
+  cases k<;>cases i<;>cases j<;>simp [sum10,Gamma,ginv,gD,δ,ite_mul,mul_ite,ite_div,
+    Finset.sum_ite_eq,Finset.sum_ite_eq']
+  all_goals try split_ifs
+  all_goals try simp_all
+  all_goals field_simp [(Epos (A u)).ne',(Epos (B u)).ne',(Epos (C u)).ne']
+  all_goals simp only [eta]
+  all_goals split_ifs <;>ring
+#print axioms actual_inverse
+#print axioms actual_connection
+end AdS5CFT4.Gauge.SO5Uplift

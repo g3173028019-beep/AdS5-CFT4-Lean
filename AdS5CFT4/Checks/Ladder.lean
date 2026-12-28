@@ -1,0 +1,4 @@
+import AdS5CFT4.Localization.CuspLadderFeynmanHellmann
+
+#check AdS5CFT4.Localization.LadderBirman.actual_coupling_derivative_cont
+#print axioms AdS5CFT4.Localization.LadderBirman.actual_coupling_derivative_cont
